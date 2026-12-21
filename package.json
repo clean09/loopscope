@@ -1,0 +1,21 @@
+{
+  "name": "loopscope",
+  "version": "0.1.0",
+  "description": "Music visualizer for whatever your computer is playing. Every effect is one small JavaScript file.",
+  "type": "module",
+  "main": "app/main.js",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "web": "node app/serve.js",
+    "test": "node --test \"test/*.test.js\"",
+    "new-effect": "node scripts/new-effect.js",
+    "screenshots": "electron scripts/screenshots.js"
+  },
+  "devDependencies": {
+    "electron": "45.5.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
