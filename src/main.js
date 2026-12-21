@@ -1,6 +1,6 @@
 // Wires everything together: start screen, settings panel, audio source, effects and the render loop.
 import { openSource, listInputDevices, SOURCES } from "./core/audio-source.js";
-import { listEffects, loadEffect, settingValues } from "./core/effects.js";
+import { listEffects, loadEffect, settingValues, liveServer } from "./core/effects.js";
 import { Loop } from "./core/loop.js";
 import { THEMES, themeColors } from "./core/palette.js";
 import { loadSettings, getSettings, updateSettings, updateEffectSetting } from "./core/settings.js";
@@ -289,12 +289,14 @@ async function init() {
   await refreshEffects(await listEffects());
 
   // live reload: a saved or new effect file shows up without restarting
-  const events = new EventSource("/api/events");
-  events.addEventListener("effects", async (e) => {
-    const current = getSettings().effect;
-    await refreshEffects(JSON.parse(e.data));
-    selectEffect(current);
-  });
+  if (liveServer) {
+    const events = new EventSource("api/events");
+    events.addEventListener("effects", async (e) => {
+      const current = getSettings().effect;
+      await refreshEffects(JSON.parse(e.data));
+      selectEffect(current);
+    });
+  }
 
   const order = isDesktop ? ["system", "files", "demo", "input"] : ["files", "demo", "system", "input"];
   const labels = { system: isDesktop ? "Start with system audio" : "Use system audio", files: "Play a music folder", demo: "Try the demo signal", input: "Use a microphone / input" };

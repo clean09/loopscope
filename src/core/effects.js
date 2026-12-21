@@ -3,16 +3,30 @@
 
 export const SETTING_TYPES = ["range", "toggle", "color", "select"];
 
-/** @returns {Promise<{id:string,url:string,version:number}[]>} */
+// true when the local server runs (live reload, saved settings); false on a static host like GitHub Pages
+export let liveServer = false;
+
+/**
+ * Lists the effect files. Asks the local server first; on a static host it reads effects/index.json,
+ * which `npm run build:web` writes.
+ * @returns {Promise<{id:string,url:string,version:number}[]>}
+ */
 export async function listEffects() {
-  const res = await fetch("/api/effects");
-  return res.json();
+  try {
+    const res = await fetch("api/effects");
+    if (res.ok && (res.headers.get("content-type") || "").includes("json")) {
+      liveServer = true;
+      return await res.json();
+    }
+  } catch {}
+  liveServer = false;
+  return (await fetch("effects/index.json")).json();
 }
 
 /** Imports one effect file. Returns { id, effect } or { id, error }. */
 export async function loadEffect(entry) {
   try {
-    const mod = await import(`${entry.url}?v=${entry.version}`);
+    const mod = await import(new URL(`${entry.url.replace(/^\//, "")}?v=${entry.version}`, document.baseURI).href);
     const effect = mod.default;
     const problems = checkEffect(effect, entry.id);
     if (problems.length) return { id: entry.id, error: problems.join("\n") };

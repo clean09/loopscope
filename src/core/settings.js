@@ -4,7 +4,10 @@
 let current = null, timer = null;
 
 export async function loadSettings() {
-  const [defaults, saved] = await Promise.all([fetch("/config/default-settings.json").then((r) => r.json()), fetch("/api/settings").then((r) => r.json()).catch(() => ({}))]);
+  const local = JSON.parse(localStorage.getItem("loopscope:settings") || "{}");
+  const [defaults, server] = await Promise.all([fetch("config/default-settings.json").then((r) => r.json()), fetch("api/settings").then((r) => r.json()).catch(() => null)]);
+  // the local server keeps settings.json; on a static host (online demo) the browser keeps them
+  const saved = server || local;
   current = { ...defaults, ...saved, effects: { ...defaults.effects, ...saved.effects } };
   return current;
 }
@@ -17,7 +20,10 @@ export function getSettings() {
 export function updateSettings(patch) {
   Object.assign(current, patch);
   clearTimeout(timer);
-  timer = setTimeout(() => fetch("/api/settings", { method: "PUT", body: JSON.stringify(current) }).catch(() => {}), 400);
+  timer = setTimeout(() => {
+    localStorage.setItem("loopscope:settings", JSON.stringify(current));
+    fetch("api/settings", { method: "PUT", body: JSON.stringify(current) }).catch(() => {});
+  }, 400);
   return current;
 }
 

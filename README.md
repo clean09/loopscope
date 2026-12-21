@@ -2,7 +2,9 @@
 
 **Visuals for whatever your computer is playing.** Spotify, YouTube, FL Studio or a game: loopscope listens to your system audio and turns it into live visuals. Every effect is one small JavaScript file, so adding your own takes minutes.
 
-![Six loopscope effects: Lava, Neon Tunnel, Rain on Glass, Horizon, Fire, Neon Tubes](docs/hero.png)
+**[▶ Try it in your browser](https://clean09.github.io/loopscope/?source=demo)** · **[⬇ Download for Windows](https://github.com/clean09/loopscope/releases/latest)** · **[✚ Add an effect](CONTRIBUTING.md)**
+
+![A tour through seven loopscope effects reacting to a beat](docs/demo.gif)
 
 ![The loopscope deck: LCD with BPM and a pixel analyzer, effect list and settings](docs/ui-deck.png)
 
@@ -18,9 +20,11 @@
 - **Demo signal.** A built-in beat to test with, so you can write effects without playing music, on any operating system.
 - **Mistakes don't crash the app.** A broken effect is marked in the list with its error message, and `npm test` checks every effect.
 
-## Install in 3 steps
+## Install
 
-You need [Node.js](https://nodejs.org/) 20 or newer.
+**Just want to use it?** Download `loopscope-portable.exe` from the [latest release](https://github.com/clean09/loopscope/releases/latest) and run it. No installation is needed. Windows may warn you once because the app is not signed: click "More info" and then "Run anyway".
+
+**Want to change it or add effects?** Set it up from source in 3 steps. You need [Node.js](https://nodejs.org/) 20 or newer.
 
 ```bash
 git clone https://github.com/clean09/loopscope.git && cd loopscope
@@ -86,6 +90,12 @@ loopscope runs entirely on your computer. It does not record, save or send any a
 ## Contributing
 
 Pull requests are very welcome, especially new effects and color themes. Look for issues labeled [`good first issue`](../../issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) and read [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Contributors
+
+Thanks to everyone who has made loopscope better. Your effect could be next: see the [good first issues](https://github.com/clean09/loopscope/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
+
+<a href="https://github.com/clean09/loopscope/graphs/contributors"><img src="https://contrib.rocks/image?repo=clean09/loopscope" alt="Contributors" /></a>
 
 ## License
 

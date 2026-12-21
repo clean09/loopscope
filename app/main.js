@@ -2,11 +2,13 @@
 // System audio: when the page asks for display media, we answer with the system audio loopback.
 // On Windows, Chromium captures it through WASAPI loopback, so it works with any player
 // (Spotify app, YouTube, FL Studio, games …). Nothing is recorded or saved; the page only reads levels.
+import path from "node:path";
 import { app, BrowserWindow, desktopCapturer, session } from "electron";
 import { startServer } from "./server.js";
 
 app.whenReady().then(async () => {
-  const server = await startServer();
+  // In the installed app the folder may be read-only, so settings go to the user data folder.
+  const server = await startServer(app.isPackaged ? { settingsFile: path.join(app.getPath("userData"), "settings.json") } : {});
 
   session.defaultSession.setDisplayMediaRequestHandler((request, callback) => {
     // Chromium needs a video source to hand out loopback audio. The page stops the video track right away.

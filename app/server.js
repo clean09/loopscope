@@ -36,10 +36,17 @@ export function startServer({ port = 0, settingsFile = path.join(ROOT, "settings
 
   // Live reload: when an effect file is added, saved or deleted, the page reloads the effect list.
   let timer = null;
-  const watcher = fs.watch(EFFECTS_DIR, () => {
-    clearTimeout(timer);
-    timer = setTimeout(() => send("effects", listEffects()), 120);
-  });
+  // If watching is not possible (read-only or unusual folder), the server still works, just without live reload.
+  let watcher = null;
+  try {
+    watcher = fs.watch(EFFECTS_DIR, () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => send("effects", listEffects()), 120);
+    });
+    watcher.on("error", () => {});
+  } catch {
+    watcher = null;
+  }
 
   const json = (res, code, body) => {
     res.writeHead(code, { "Content-Type": MIME[".json"], "Cache-Control": "no-store" });
@@ -104,7 +111,7 @@ export function startServer({ port = 0, settingsFile = path.join(ROOT, "settings
       resolve({
         port: server.address().port,
         close() {
-          watcher.close();
+          watcher?.close();
           for (const res of listeners) res.end();
           server.close();
         },
