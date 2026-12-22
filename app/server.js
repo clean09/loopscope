@@ -55,7 +55,13 @@ export function startServer({ port = 0, settingsFile = path.join(ROOT, "settings
 
   const server = http.createServer((req, res) => {
     const url = new URL(req.url, "http://localhost");
-    const p = decodeURIComponent(url.pathname);
+    let p;
+    try {
+      p = decodeURIComponent(url.pathname);
+    } catch {
+      res.writeHead(400);
+      return res.end("bad request");
+    }
 
     if (p === "/api/effects") return json(res, 200, listEffects());
 
