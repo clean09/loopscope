@@ -64,3 +64,6 @@ Shows a big word in the center (a setting of type `select` with a few words, or 
 Record a short (5–10 s) GIF of the app cycling through the effects with the demo signal, max. 5 MB, and add it to the top of the README. Tools: [ScreenToGif](https://www.screentogif.com/) (Windows), [Kap](https://getkap.co/) (macOS) or [Peek](https://github.com/phw/peek) (Linux).
 
 **Done when:** the GIF is in `docs/` and shows up at the top of the README.
+
+
+> The live list is on GitHub: https://github.com/clean09/loopscope/labels/good%20first%20issue (issues 11–15 were added there later; issue 10 is now about making the GIF smaller).
