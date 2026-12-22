@@ -8,6 +8,8 @@ Never made a pull request before? That's fine. Pick an issue labeled [`good firs
 
 **1. Get the code and start the app**
 
+You need [Node.js](https://nodejs.org/) 20 or newer and [Git](https://git-scm.com/). Click **Fork** at the top of the [repository page](https://github.com/clean09/loopscope) to get your own copy, then:
+
 ```bash
 git clone https://github.com/<your-name>/loopscope.git   # your fork
 cd loopscope
@@ -18,13 +20,15 @@ npm run web          # works on Windows, macOS and Linux
 Open the address it prints (http://127.0.0.1:5173) and click **Try the demo signal**. You now see the visualizer without needing any music.
 On Windows, `npm start` opens the desktop app, which reacts to everything your PC plays.
 
+If `npm install` prints a warning about "install scripts", you can ignore it. It only concerns the tool that builds the Windows download.
+
 **2. Create your effect file**
 
 ```bash
 npm run new-effect lava-lamp
 ```
 
-This copies [`effects/_template.js`](effects/_template.js) to `effects/lava-lamp.js`. Your effect is already in the app's list.
+This copies [`effects/_template.js`](effects/_template.js) to `effects/lava-lamp.js`. Your effect is already in the app's list. To open it directly with the demo beat, go to http://127.0.0.1:5173/?source=demo&effect=lava-lamp
 
 **3. Draw**
 
@@ -58,7 +62,16 @@ The test loads every effect, checks its settings and draws 120 frames. If someth
 
 **5. Open a pull request**
 
-Commit only your new file, push it to your fork and open a pull request. A short screen recording or screenshot in the pull request is great, but not required.
+Commit only your new file, push it to your fork and open a pull request:
+
+```bash
+git checkout -b lava-lamp
+git add effects/lava-lamp.js
+git commit -m "Add Lava Lamp effect"
+git push -u origin lava-lamp
+```
+
+GitHub then shows a **Compare & pull request** button on your fork. In the description, write `Closes #<issue number>` if you worked on an issue. A short screen recording or screenshot is great, but not required. You'll get an answer within a day or two, and help if anything needs changing.
 
 That's it.
 

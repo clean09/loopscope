@@ -8,6 +8,15 @@
 
 ![The loopscope deck: LCD with BPM and a pixel analyzer, effect list and settings](docs/ui-deck.png)
 
+## Contribute in 5 minutes
+
+1. Open the [online demo](https://clean09.github.io/loopscope/?source=demo) to see what an effect looks like.
+2. Fork and clone the repo, then run `npm install` and `npm run web`.
+3. Run `npm run new-effect my-effect`. Your effect is now in the app, and it updates every time you save.
+4. Change `draw()` in `effects/my-effect.js`, run `npm test`, and open a pull request.
+
+Need an idea? Pick one of the [good first issues](https://github.com/clean09/loopscope/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22). The [step-by-step guide](CONTRIBUTING.md) explains everything, also if it's your first pull request ever.
+
 ## Features
 
 - **Works with any source.** On Windows, the desktop app captures the system audio (WASAPI loopback). Nothing is recorded or saved.
