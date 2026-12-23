@@ -54,10 +54,9 @@ export function startServer({ port = 0, settingsFile = path.join(ROOT, "settings
   };
 
   const server = http.createServer((req, res) => {
-    const url = new URL(req.url, "http://localhost");
     let p;
     try {
-      p = decodeURIComponent(url.pathname);
+      p = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
     } catch {
       res.writeHead(400);
       return res.end("bad request");
