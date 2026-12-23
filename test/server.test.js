@@ -17,10 +17,13 @@ test("a broken URL gets 400 and the server keeps running", async () => {
     const bad = await fetch(`${base}/%E0%A4%A`);
     assert.equal(bad.status, 400);
 
+    const doubleSlash = await fetch(`${base}//`);
+    assert.equal(doubleSlash.status, 400);
+
     const after = await fetch(`${base}/api/effects`);
     assert.equal(after.status, 200);
 
-    const traversal = await fetch(`${base}/../package.json`);
+    const traversal = await fetch(`${base}/..%2fpackage.json`);
     assert.equal(traversal.status, 404);
   } finally {
     server.close();
