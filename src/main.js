@@ -66,6 +66,7 @@ function selectEffect(id) {
   for (const li of $("effects").children) li.classList.toggle("active", li.dataset.id === id);
   renderEffectSettings(entry.effect, values);
   $("fx-name").textContent = entry.effect.name;
+  $("fx-author").textContent = entry.effect.author ? `by ${entry.effect.author}` : "";
   $("effects").querySelector("li.active")?.scrollIntoView({ block: "nearest" });
 }
 
