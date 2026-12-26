@@ -112,7 +112,34 @@ If you know GLSL, an effect can be a fragment shader instead of canvas code. Set
 
 Most built-in shader effects are "classic" shaders ported from an older visualizer. Their inputs are described in [docs/classic-shaders.md](docs/classic-shaders.md).
 
-Your shader gets `uv` (0..1), `resolution`, `time`, `bass`, `mid`, `treble`, `volume`, `beat`, `bpm`, the theme colors `background`, `primary`, `secondary` and `accent` (as `vec3`), the last frame as `previous`, and the helpers `spectrumAt(x)`, `waveAt(x)`, `hash()`, `noise()` and `fbm()`. Every setting becomes a uniform with the same name. Error messages show line numbers of your own code.
+A non-classic shader gets `uv` (0..1), `resolution`, `time`, `bass`, `mid`, `treble`, `volume`, `beat`, `bpm`, the theme colors `background`, `primary`, `secondary` and `accent` (as `vec3`), the last frame as `previous`, and the helpers `spectrumAt(x)`, `waveAt(x)`, `hash()`, `noise()` and `fbm()`. Error messages show line numbers of your own code.
+
+For non-classic shaders, the runner declares these uniforms using the keys in `settings`. Use them directly in `fragment`.
+
+| Setting type | GLSL input |
+| --- | --- |
+| `range` | `float`, even with an integer step |
+| `toggle` | `float` (`0.0` for off, `1.0` for on) |
+| `color` | `vec3` with red, green and blue channels from `0.0` to `1.0` |
+| `select` | No uniform. Referring to its key in GLSL gives an undeclared identifier error. |
+
+To choose between modes, use a `range` with `step: 1`. This example switches the gradient direction:
+
+```js
+export default {
+  name: "Gradient",
+  type: "shader",
+  settings: {
+    direction: { type: "range", label: "Direction", min: 0, max: 1, step: 1, default: 0 },
+  },
+  fragment: `
+    void main() {
+      float t = direction < 0.5 ? uv.x : uv.y;
+      gl_FragColor = vec4(mix(primary, secondary, t), 1.0);
+    }
+  `,
+};
+```
 
 ## Other contributions
 
