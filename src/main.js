@@ -6,6 +6,7 @@ import { THEMES, themeColors } from "./core/palette.js";
 import { loadSettings, getSettings, updateSettings, updateEffectSetting } from "./core/settings.js";
 import { handlePanelShortcut } from "./core/keyboard.js";
 import { updateCurrentEffect, updatePlayerStatus } from "./core/accessibility.js";
+import { makeDeckDraggable } from "./core/deck-position.js";
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -201,9 +202,12 @@ function setTheme(id) {
   updateSettings({ theme: id });
 }
 
+let refreshDeckPosition = () => {};
+
 function togglePanel(show = $("panel").hidden) {
   $("panel").hidden = !show;
   $("show").hidden = show;
+  refreshDeckPosition();
 }
 
 function buildPanel() {
@@ -266,26 +270,6 @@ function updateMeter() {
 }
 
 // drag the deck by its title bar; the position is remembered
-function makeDraggable() {
-  const deck = $("panel"), bar = $("titlebar");
-  const saved = JSON.parse(localStorage.getItem("loopscope:deck") || "null");
-  if (saved) Object.assign(deck.style, { left: `${saved.x}px`, top: `${saved.y}px` });
-  bar.addEventListener("pointerdown", (e) => {
-    if (e.target.closest("button")) return;
-    const r = deck.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
-    bar.setPointerCapture(e.pointerId);
-    const move = (ev) => {
-      const x = Math.max(0, Math.min(innerWidth - r.width, ev.clientX - dx)), y = Math.max(0, Math.min(innerHeight - 40, ev.clientY - dy));
-      Object.assign(deck.style, { left: `${x}px`, top: `${y}px` });
-    };
-    const up = () => {
-      bar.removeEventListener("pointermove", move);
-      localStorage.setItem("loopscope:deck", JSON.stringify({ x: parseInt(deck.style.left), y: parseInt(deck.style.top) }));
-    };
-    bar.addEventListener("pointermove", move);
-    bar.addEventListener("pointerup", up, { once: true });
-  });
-}
 
 // ---------- start ----------
 async function init() {
@@ -293,7 +277,7 @@ async function init() {
   loop.sensitivity = s.sensitivity;
   setTheme(s.theme in THEMES ? s.theme : "ink");
   buildPanel();
-  makeDraggable();
+  refreshDeckPosition = makeDeckDraggable($("panel"), $("titlebar"));
   await refreshEffects(await listEffects());
 
   // live reload: a saved or new effect file shows up without restarting
