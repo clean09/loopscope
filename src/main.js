@@ -5,6 +5,7 @@ import { Loop } from "./core/loop.js";
 import { THEMES, themeColors } from "./core/palette.js";
 import { loadSettings, getSettings, updateSettings, updateEffectSetting } from "./core/settings.js";
 import { handlePanelShortcut } from "./core/keyboard.js";
+import { updateCurrentEffect, updatePlayerStatus } from "./core/accessibility.js";
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -41,9 +42,11 @@ function renderEffectList() {
       li.dataset.id = e.id;
       if (e.error) li.className = "broken";
       const b = document.createElement("button");
-      b.innerHTML = `<span class="n">${String(i + 1).padStart(2, "0")}</span><span class="name"></span><span class="by"></span>`;
-      b.querySelector(".name").textContent = e.effect?.name || e.id;
+      b.innerHTML = `<span class="n" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><span class="name"></span><span class="by"${e.error ? "" : ' aria-hidden="true"'}></span>`;
+      const name = e.effect?.name || e.id;
+      b.querySelector(".name").textContent = name;
       b.querySelector(".by").textContent = e.error ? "ERR" : e.effect.type === "shader" ? "GL" : "2D";
+      if (e.error) b.setAttribute("aria-label", `${name}, failed to load`);
       b.title = e.error || e.effect.description || "";
       b.onclick = () => selectEffect(e.id);
       li.append(b);
@@ -64,7 +67,7 @@ function selectEffect(id) {
   } catch (err) {
     return markBroken(id, err);
   }
-  for (const li of $("effects").children) li.classList.toggle("active", li.dataset.id === id);
+  updateCurrentEffect($("effects"), id);
   renderEffectSettings(entry.effect, values);
   $("fx-name").textContent = entry.effect.name;
   $("fx-author").textContent = entry.effect.author ? `by ${entry.effect.author}` : "";
@@ -142,7 +145,7 @@ function updatePlayer() {
   const p = state.source?.player;
   $("player").hidden = !p;
   if (!p) return;
-  $("track").textContent = `${p.index + 1}/${p.files.length} · ${p.title}`;
+  updatePlayerStatus($("track"), $("play"), p);
   $("play").textContent = p.playing ? "⏸" : "▶";
 }
 
