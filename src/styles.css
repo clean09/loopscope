@@ -113,7 +113,7 @@ button { cursor: pointer; }
   box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.12), inset -1px -1px 0 rgba(0, 0, 0, 0.6), 0 12px 40px rgba(0, 0, 0, 0.6);
 }
 .titlebar {
-  margin: 0 -6px; height: 24px; padding: 0 4px 0 8px; display: flex; align-items: center; gap: 8px; cursor: grab; user-select: none;
+  margin: 0 -6px; height: 24px; padding: 0 4px 0 8px; display: flex; align-items: center; gap: 8px; cursor: grab; user-select: none; touch-action: none;
   border-radius: 9px 9px 0 0; border-bottom: 1px solid var(--edge);
   background:
     repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.07) 0 1px, transparent 1px 3px),
@@ -215,6 +215,7 @@ input[type="color"] { width: 100%; height: 22px; border: 1px solid #000; padding
 
 @media (max-width: 640px) {
   .deck { top: auto; left: 6px !important; right: 6px; bottom: 6px; width: auto; max-height: 62vh; }
+  .titlebar, .titlebar:active { cursor: default; touch-action: auto; }
   .chrome { font-size: 16.5vw; }
 }
 @media (prefers-reduced-motion: reduce) {
