@@ -48,3 +48,15 @@ test("plain H toggles the deck once", () => {
   assert.deepEqual(dispatch("h", { repeat: true }), []);
   assert.deepEqual(dispatch("x"), []);
 });
+
+test("plain F toggles fullscreen, but not with modifiers, on repeat or while typing", () => {
+  const press = (key, extra = {}) => {
+    let count = 0;
+    handlePanelShortcut({ key, target: { closest: () => null }, ...extra }, () => {}, null, () => count++);
+    return count;
+  };
+  assert.equal(press("f"), 1);
+  assert.equal(press("F"), 1);
+  for (const flag of ["ctrlKey", "metaKey", "altKey", "repeat"]) assert.equal(press("f", { [flag]: true }), 0, flag);
+  assert.equal(press("f", { target: { closest: () => ({}) } }), 0);
+});

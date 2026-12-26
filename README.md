@@ -49,7 +49,7 @@ npm start
 - **Input device:** on Linux, the input called "Monitor of …" is your system audio.
 - **System audio:** in Chrome, share a tab and tick "Share tab audio".
 
-Press **H** to hide or show the panel.
+Press **H** to hide or show the panel. Press **F** or double-click the visual to switch fullscreen on and off.
 
 ## Write your own effect
 
