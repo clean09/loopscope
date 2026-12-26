@@ -238,7 +238,12 @@ function buildPanel() {
   $("pick-files").onclick = async () => { const f = await pickFiles(false); if (f.length) startSource("files", f); };
   $("hide").onclick = () => togglePanel(false);
   $("show").onclick = () => togglePanel(true);
-  addEventListener("keydown", (e) => handlePanelShortcut(e, togglePanel, state.source?.player));
+  addEventListener("keydown", (e) => handlePanelShortcut(e, togglePanel, state.source?.player, {
+    effects: state.effects,
+    selectedEffectId: getSettings().effect,
+    selectEffect,
+    startScreenVisible: !$("start").hidden,
+  }));
 }
 
 // the deck's LCD: tempo, a small pixel spectrum, level LEDs and a scrolling line

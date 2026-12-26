@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { handlePanelShortcut } from "../src/core/keyboard.js";
 
-function dispatch(key, { tags = [], player = true, ...eventProps } = {}) {
+function dispatch(key, { tags = [], player = true, effects = [], selectedEffectId, startScreenVisible = false, ...eventProps } = {}) {
   const calls = [];
   const event = {
     key,
@@ -12,7 +12,12 @@ function dispatch(key, { tags = [], player = true, ...eventProps } = {}) {
     preventDefault: () => calls.push("preventDefault"),
     ...eventProps,
   };
-  handlePanelShortcut(event, () => calls.push("panel"), player ? { toggle: () => calls.push("playback") } : null);
+  handlePanelShortcut(event, () => calls.push("panel"), player ? { toggle: () => calls.push("playback") } : null, {
+    effects,
+    selectedEffectId,
+    selectEffect: (id) => calls.push(`effect:${id}`),
+    startScreenVisible,
+  });
   return calls;
 }
 
@@ -47,4 +52,37 @@ test("plain H toggles the deck once", () => {
   assert.deepEqual(dispatch("H"), ["panel"]);
   assert.deepEqual(dispatch("h", { repeat: true }), []);
   assert.deepEqual(dispatch("x"), []);
+});
+
+test("arrows navigate loaded effects, skip broken entries and wrap", () => {
+  const effects = [
+    { id: "one", effect: {} },
+    { id: "broken", error: "failed" },
+    { id: "three", effect: {} },
+  ];
+  assert.deepEqual(dispatch("ArrowRight", { effects, selectedEffectId: "one" }), ["effect:three"]);
+  assert.deepEqual(dispatch("ArrowLeft", { effects, selectedEffectId: "one" }), ["effect:three"]);
+  assert.deepEqual(dispatch("ArrowRight", { effects, selectedEffectId: "three" }), ["effect:one"]);
+  assert.deepEqual(dispatch("ArrowLeft", { effects, selectedEffectId: "three" }), ["effect:one"]);
+});
+
+test("number keys select displayed positions including broken entries and ignore missing positions", () => {
+  const effects = [{ id: "one", effect: {} }, { id: "broken", error: "failed" }];
+  assert.deepEqual(dispatch("1", { effects }), ["effect:one"]);
+  assert.deepEqual(dispatch("2", { effects }), ["effect:broken"]);
+  assert.deepEqual(dispatch("3", { effects }), []);
+  assert.deepEqual(dispatch("0", { effects }), []);
+});
+
+test("effect shortcuts are disabled on the start screen and retain keyboard guards", () => {
+  const effects = [{ id: "one", effect: {} }];
+  for (const key of ["ArrowRight", "1"]) {
+    assert.deepEqual(dispatch(key, { effects, startScreenVisible: true }), []);
+    for (const flag of ["ctrlKey", "metaKey", "altKey", "repeat", "defaultPrevented", "isComposing"]) {
+      assert.deepEqual(dispatch(key, { effects, [flag]: true }), [], `${key} ${flag}`);
+    }
+    for (const tag of ["input", "select", "textarea"]) {
+      assert.deepEqual(dispatch(key, { effects, tags: [tag] }), [], `${key} ${tag}`);
+    }
+  }
 });
