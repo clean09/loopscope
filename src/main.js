@@ -4,6 +4,7 @@ import { listEffects, loadEffect, settingValues, liveServer } from "./core/effec
 import { Loop } from "./core/loop.js";
 import { THEMES, themeColors } from "./core/palette.js";
 import { loadSettings, getSettings, updateSettings, updateEffectSetting } from "./core/settings.js";
+import { handlePanelShortcut } from "./core/keyboard.js";
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -223,11 +224,7 @@ function buildPanel() {
   $("pick-files").onclick = async () => { const f = await pickFiles(false); if (f.length) startSource("files", f); };
   $("hide").onclick = () => togglePanel(false);
   $("show").onclick = () => togglePanel(true);
-  addEventListener("keydown", (e) => {
-    if (e.target.closest?.("input, select, textarea")) return;
-    if (e.key === "h" || e.key === "H") togglePanel();
-    if (e.key === " " && state.source?.player) { e.preventDefault(); state.source.player.toggle(); }
-  });
+  addEventListener("keydown", (e) => handlePanelShortcut(e, togglePanel, state.source?.player));
 }
 
 // the deck's LCD: tempo, a small pixel spectrum, level LEDs and a scrolling line
@@ -328,3 +325,4 @@ async function init() {
 }
 
 init();
+
