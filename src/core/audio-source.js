@@ -89,7 +89,16 @@ export class FilePlayer {
     this.index = 0;
     this.shuffle = false;
     this.onChange = () => {};
+    this.onSkip = () => {};
+    this.errorMessage = "";
+    this.failedInRow = 0;
+    this.exhausted = false;
+    this.stopped = false;
     this.audio.addEventListener("ended", () => this.next());
+    this.audio.addEventListener("playing", () => { this.failedInRow = 0; });
+    this.audio.addEventListener("error", () => {
+      if (this.audio.error && this.audio.error.code !== 1) this.skipFailed(this.url);
+    });
     this.audio.addEventListener("play", () => this.onChange());
     this.audio.addEventListener("pause", () => this.onChange());
     this.load(0);
@@ -100,15 +109,49 @@ export class FilePlayer {
   }
 
   get playing() {
-    return !this.audio.paused;
+    return Boolean(this.url) && !this.audio.paused && !this.audio.error;
   }
 
   load(i) {
+    this.failedInRow = 0;
+    this.exhausted = false;
+    this.loadTrack(i);
+  }
+
+  loadTrack(i) {
+    if (this.stopped) return;
     this.index = (i + this.files.length) % this.files.length;
     if (this.url) URL.revokeObjectURL(this.url);
     this.url = URL.createObjectURL(this.files[this.index]);
     this.audio.src = this.url;
-    this.audio.play().catch(() => {});
+    this.play();
+    this.onChange();
+  }
+
+  play() {
+    const url = this.url;
+    this.audio.play().catch((err) => {
+      // Autoplay denial or a play interrupted by a new source is not a bad file.
+      if (err?.name === "NotSupportedError") this.skipFailed(url);
+    });
+  }
+
+  skipFailed(url) {
+    // An error event and rejected play promise can both report the same failure.
+    if (!url || url !== this.url || this.stopped) return;
+    const name = this.files[this.index].name;
+    this.failedInRow++;
+    if (this.failedInRow >= this.files.length) {
+      this.exhausted = true;
+      this.clearSource();
+      this.errorMessage = `No playable music files found. Last failed file: ${name}`;
+    } else {
+      this.errorMessage = `Skipped unplayable file: ${name}`;
+      // Always step sequentially during recovery so shuffle cannot retry a bad
+      // file indefinitely before checking the other files.
+      this.loadTrack(this.index + 1);
+    }
+    this.onSkip(this.errorMessage);
     this.onChange();
   }
 
@@ -122,14 +165,23 @@ export class FilePlayer {
   }
 
   toggle() {
-    if (this.audio.paused) this.audio.play().catch(() => {});
+    if (this.stopped) return;
+    if (this.exhausted) this.load(this.index);
+    else if (this.audio.paused) this.play();
     else this.audio.pause();
   }
 
-  stop() {
+  clearSource() {
+    const url = this.url;
+    this.url = null;
     this.audio.pause();
     this.audio.removeAttribute("src");
-    if (this.url) URL.revokeObjectURL(this.url);
+    if (url) URL.revokeObjectURL(url);
+  }
+
+  stop() {
+    this.stopped = true;
+    this.clearSource();
   }
 }
 

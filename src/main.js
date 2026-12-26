@@ -157,10 +157,18 @@ async function startSource(kind, files = null) {
   }
   state.source?.stop();
   state.source = null;
+  showError("");
   $("start-hint").textContent = kind === "system" && !isDesktop ? 'Pick a screen or tab and tick "Share system audio".' : "";
   try {
     state.source = await openSource(kind, { deviceId: s.inputDeviceId, files });
-    if (state.source.player) state.source.player.onChange = updatePlayer;
+    const player = state.source.player;
+    if (player) {
+      player.onChange = updatePlayer;
+      player.onSkip = (message) => {
+        if (state.source?.player === player) showError(message);
+      };
+      if (player.errorMessage) showError(player.errorMessage);
+    }
     updatePlayer();
   } catch (err) {
     $("start-hint").textContent = err.message;
@@ -171,7 +179,6 @@ async function startSource(kind, files = null) {
   loop.setSource(state.source);
   $("source").value = kind;
   await fillDevices();
-  showError("");
   return true;
 }
 
