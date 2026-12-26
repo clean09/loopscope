@@ -12,7 +12,7 @@
 //   float spectrumAt(float x)            spectrum from x = 0 (bass) to 1 (treble), 0..1
 //   float waveAt(float x)                waveform at x = 0..1, -1..1
 //   hash(), noise(), fbm()               random and noise helpers
-//   plus one uniform per effect setting, with the setting's name (range/toggle: float, color: vec3)
+//   non-classic settings use their own names (range/toggle: float, color: vec3, select: no uniform)
 
 import { CLASSIC_HEAD, FS_COMPOSITE, FS_FEEDBACK, ClassicState, hsl, makeBackdrop, rgbToHue } from "./classic.js";
 
