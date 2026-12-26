@@ -51,6 +51,15 @@ npm start
 
 Press **H** to hide or show the panel.
 
+## Keyboard
+
+| Key | Action |
+| --- | --- |
+| H | Hide or show the panel |
+| Space | Play or pause your own files |
+| Left / Right arrows | Switch to the previous or next effect, skipping broken effects |
+| 1–9 | Select the effect at that position in the list |
+
 ## Write your own effect
 
 ```bash
