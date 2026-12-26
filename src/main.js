@@ -203,6 +203,24 @@ function togglePanel(show = $("panel").hidden) {
   $("show").hidden = show;
 }
 
+function toggleFullscreen() {
+  const done = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  done.catch((err) => showError(err.message));
+}
+
+// hide the deck in fullscreen and put it back as it was afterwards (also when leaving with Esc)
+let panelBeforeFullscreen = null;
+function onFullscreenChange() {
+  if (!$("start").hidden) return;
+  if (document.fullscreenElement) {
+    panelBeforeFullscreen = !$("panel").hidden;
+    togglePanel(false);
+  } else if (panelBeforeFullscreen !== null) {
+    togglePanel(panelBeforeFullscreen);
+    panelBeforeFullscreen = null;
+  }
+}
+
 function buildPanel() {
   const s = getSettings();
   $("source").replaceChildren(...sourceKinds().map((k) => new Option(SOURCES[k], k)));
@@ -231,7 +249,9 @@ function buildPanel() {
   $("pick-files").onclick = async () => { const f = await pickFiles(false); if (f.length) startSource("files", f); };
   $("hide").onclick = () => togglePanel(false);
   $("show").onclick = () => togglePanel(true);
-  addEventListener("keydown", (e) => handlePanelShortcut(e, togglePanel, state.source?.player));
+  addEventListener("keydown", (e) => handlePanelShortcut(e, togglePanel, state.source?.player, toggleFullscreen));
+  $("stage").ondblclick = toggleFullscreen;
+  document.addEventListener("fullscreenchange", onFullscreenChange);
 }
 
 // the deck's LCD: tempo, a small pixel spectrum, level LEDs and a scrolling line
