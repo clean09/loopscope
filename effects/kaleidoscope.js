@@ -17,7 +17,7 @@ void main() {
   // Fold both halves of every wedge onto the same noise coordinates.
   float folded = abs(mod(angle + sector * 0.5, sector) - sector * 0.5);
   vec2 q = radius * vec2(cos(folded), sin(folded));
-  q *= 5.0 / (1.0 + bass * 0.45);
+  q *= 5.0 / (1.0 + bass * 0.18);
   float n = fbm(q + vec2(time * 0.045, -time * 0.035));
   float detail = fbm(q * 2.4 - vec2(time * 0.025, 0.0));
   vec3 col = mix(background, primary, smoothstep(0.18, 0.65, n));
