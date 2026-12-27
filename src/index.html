@@ -55,11 +55,11 @@
         <div class="player" id="player" hidden>
           <div class="transport">
             <button class="gel" id="prev" title="Previous" aria-label="Previous">&#9198;</button>
-            <button class="gel big" id="play" title="Play / pause (Space)" aria-label="Play or pause">&#9208;</button>
+            <button class="gel big" id="play" title="Play / pause (Space)" aria-label="Playback" aria-pressed="false">&#9208;</button>
             <button class="gel" id="next" title="Next" aria-label="Next">&#9197;</button>
             <label class="led-toggle"><input type="checkbox" id="shuffle" /><span></span>SHUF</label>
           </div>
-          <p class="track" id="track"></p>
+          <p class="track" id="track" role="status"></p>
           <div class="row">
             <button class="metal" id="pick-folder">Folder…</button>
             <button class="metal" id="pick-files">Files…</button>
