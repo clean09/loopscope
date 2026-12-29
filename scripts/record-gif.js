@@ -8,7 +8,7 @@ import path from "node:path";
 import { startServer, ROOT } from "../app/server.js";
 
 const TOUR = ["horizon", "lava", "neon-tubes", "tunnel", "fire", "star-swirl", "light-storm"];
-const SECONDS_EACH = 2, FPS = 15, WIDTH = 960, HEIGHT = 540;
+const SECONDS_EACH = 2, FPS = 8, WIDTH = 480, HEIGHT = 270;
 
 app.commandLine.appendSwitch("autoplay-policy", "no-user-gesture-required");
 app.whenReady().then(async () => {
@@ -36,7 +36,7 @@ app.whenReady().then(async () => {
   const out = path.join(ROOT, "docs", "demo.gif");
   // capturing can be slower than FPS; play the frames back at the real speed
   const realFps = (n / (TOUR.length * SECONDS_EACH)).toFixed(2);
-  const filter = `fps=12,scale=600:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle`;
+  const filter = `fps=8,scale=480:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle`;
   execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-framerate", realFps, "-i", path.join(tmp, "f%04d.png"), "-vf", filter, "-loop", "0", out]);
   fs.rmSync(tmp, { recursive: true, force: true });
   console.log(`docs/demo.gif: ${n} frames, ${(fs.statSync(out).size / 1e6).toFixed(1)} MB`);
